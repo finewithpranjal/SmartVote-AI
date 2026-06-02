@@ -4,7 +4,7 @@ An enterprise-grade, browser-based digital voting platform featuring real-time f
 
 > **⚠️ Disclaimer:** For demonstration and testing purposes only. This system uses mock data logic. Please use randomly generated 12-digit numbers and 10-character alphanumeric strings for testing. Do not use real government IDs.
 
-## 🚀 Key Upgrades in Version 4.0
+## 🚀 Key Upgrades in System
 * **In-Browser WebRTC Biometrics:** Replaced clunky Python OpenCV pop-up windows with seamless, inline HTML5 `<video>` camera streams.
 * **Apple-Grade UI/UX:** Built entirely with custom CSS featuring a "Dynamic Island" glassmorphism navbar, tactile skeuomorphic buttons, and unified toggle pills.
 * **Smart Fraud Detection Engine:** Advanced cross-referencing logic that prevents multi-voting, identity theft, and cross-document mismatching (checks if a face is already tied to different data, or if data is tied to a different face).
