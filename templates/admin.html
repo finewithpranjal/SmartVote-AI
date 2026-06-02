@@ -1,0 +1,140 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<style>
+    /* Premium Dashboard Layout */
+    .admin-container { max-width: 960px; margin: 60px auto 100px; padding: 0 20px; animation: fadeInUp 0.5s ease-out forwards; }
+    
+    .dashboard-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px; border-bottom: 1px solid #e4e4e7; padding-bottom: 20px; }
+    .dash-title { font-size: 32px; font-weight: 700; color: #09090b; margin: 0 0 8px; letter-spacing: -1px; }
+    .dash-subtitle { font-size: 15px; color: #71717a; margin: 0; }
+    
+    /* Live Status Badge */
+    .status-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 100px; font-size: 13px; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .status-active { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .status-inactive { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .status-active .pulse-dot { background: #10b981; animation: pulseGreen 2s infinite; }
+    .status-inactive .pulse-dot { background: #ef4444; }
+    @keyframes pulseGreen { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); } 70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+
+    /* Bento Grid for Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 32px; }
+    .stat-card { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 20px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); display: flex; flex-direction: column; gap: 8px; transition: transform 0.2s; }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(0,0,0,0.06); }
+    .stat-value { font-size: 40px; font-weight: 700; color: #09090b; line-height: 1; letter-spacing: -1px; }
+    .stat-label { font-size: 14px; font-weight: 600; color: #71717a; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Modern Results Table (Card List) */
+    .results-section { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 20px; padding: 32px; margin-bottom: 32px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); }
+    .section-title { font-size: 20px; font-weight: 700; color: #09090b; margin: 0 0 24px; display: flex; align-items: center; gap: 10px; }
+    
+    .party-row { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border: 1px solid #f4f4f5; background: #fafafa; border-radius: 12px; margin-bottom: 12px; transition: background 0.2s; }
+    .party-row:hover { background: #f4f4f5; }
+    .party-name { font-size: 16px; font-weight: 600; color: #09090b; display: flex; align-items: center; gap: 12px; }
+    .party-score { font-size: 20px; font-weight: 700; color: #4f46e5; background: #e0e7ff; padding: 4px 16px; border-radius: 100px; }
+
+    /* System Control / Danger Zone */
+    .control-panel { background: #fafafa; border: 1px solid #e4e4e7; border-radius: 20px; padding: 32px; display: flex; justify-content: space-between; align-items: center; }
+    .control-info h4 { margin: 0 0 8px; font-size: 18px; color: #09090b; }
+    .control-info p { margin: 0; font-size: 14px; color: #71717a; max-width: 400px; line-height: 1.5; }
+    
+    /* Dual Glow Buttons */
+    .control-actions { display: flex; gap: 16px; align-items: center; }
+    .master-switch { display: inline-flex; align-items: center; gap: 10px; background: #09090b; color: white; text-decoration: none; padding: 14px 24px; border-radius: 100px; font-weight: 600; font-size: 15px; transition: all 0.3s ease; border: 1px solid #27272a; }
+    
+    /* Neon Green Glow (Start) */
+    .switch-green:hover { background: #000; box-shadow: 0 0 20px rgba(16, 185, 129, 0.4); border-color: #10b981; transform: translateY(-2px); }
+    
+    /* Neon Red Glow (End) */
+    .switch-red:hover { background: #000; box-shadow: 0 0 20px rgba(239, 68, 68, 0.4); border-color: #ef4444; transform: translateY(-2px); }
+    
+    .switch-icon { font-size: 18px; }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<div class="admin-container">
+    
+    <!-- Top Header & Status -->
+    <div class="dashboard-header">
+        <div>
+            <h1 class="dash-title" data-hi="चुनाव नियंत्रण कक्ष" data-en="Election Control Room">Election Control Room</h1>
+            <p class="dash-subtitle" data-hi="लाइव सिस्टम डेटा और एनालिटिक्स" data-en="Live system telemetry and voting analytics">Live system telemetry and voting analytics</p>
+        </div>
+        
+        <div class="status-badge {% if is_active %}status-active{% else %}status-inactive{% endif %}">
+            <div class="pulse-dot"></div>
+            {% if is_active %}
+                <span data-hi="सिस्टम सक्रिय (वोटिंग चालू)" data-en="SYSTEM ACTIVE (VOTING OPEN)">SYSTEM ACTIVE (VOTING OPEN)</span>
+            {% else %}
+                <span data-hi="सिस्टम ऑफलाइन" data-en="SYSTEM OFFLINE">SYSTEM OFFLINE</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Bento Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_voters }}</div>
+            <div class="stat-label" data-hi="कुल पंजीकृत मतदाता" data-en="Registered Voters">Registered Voters</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ votes_cast }}</div>
+            <div class="stat-label" data-hi="कुल डाले गए वोट" data-en="Total Votes Cast">Total Votes Cast</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{% if total_voters > 0 %}{{ (votes_cast / total_voters * 100) | round | int }}{% else %}0{% endif %}%</div>
+            <div class="stat-label" data-hi="मतदान प्रतिशत" data-en="Voter Turnout">Voter Turnout</div>
+        </div>
+    </div>
+
+    <!-- Live Leaderboard -->
+    <div class="results-section">
+        <h2 class="section-title"><span style="font-size: 24px;">📊</span> <span data-hi="लाइव पार्टी-वार परिणाम" data-en="Live Party-wise Results">Live Party-wise Results</span></h2>
+        
+        {% if party_votes %}
+            {% for row in party_votes %}
+                <div class="party-row">
+                    <div class="party-name">
+                        <div style="width:12px; height:12px; border-radius:50%; background: {% if loop.index == 1 %}#3b82f6{% elif loop.index == 2 %}#22c55e{% elif loop.index == 3 %}#f97316{% else %}#a8a29e{% endif %};"></div>
+                        {{ row.party }}
+                    </div>
+                    <div class="party-score">{{ row.count }}</div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align: center; color: #a1a1aa; padding: 40px 0; font-size: 15px;" data-hi="अभी तक कोई वोट नहीं डाला गया है" data-en="No votes cast in this session yet.">No votes cast in this session yet.</div>
+        {% endif %}
+    </div>
+
+    <!-- Master Control Switch -->
+    <div class="control-panel">
+        <div class="control-info">
+            <h4 data-hi="सिस्टम ओवरराइड" data-en="System Override">System Override</h4>
+            <p data-hi="सत्र प्रबंधित करें: नया शुरू करें या वर्तमान मतदान बंद करें।" data-en="Manage session: Wipe and initialize a new session or lock the current one.">Manage session: Wipe and initialize a new session or lock the current one.</p>
+        </div>
+        
+        <div class="control-actions">
+            <!-- New Red Button -->
+            <a href="/admin/end_session" class="master-switch switch-red">
+                <span class="switch-icon">🛑</span> 
+                <span data-hi="सत्र समाप्त करें" data-en="End Session">End Session</span>
+            </a>
+            
+            <!-- Existing Green Button -->
+            <a href="/admin/reset_session" class="master-switch switch-green">
+                <span class="switch-icon">⚡</span> 
+                <span data-hi="नया सत्र शुरू करें" data-en="Initialize New Session">Initialize New Session</span>
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        if (typeof toggleLanguage === 'function') {}
+    });
+</script>
+{% endblock %}

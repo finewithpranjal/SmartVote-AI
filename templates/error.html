@@ -1,0 +1,13 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="alert alert-danger fade-in">
+  <h5 class="mb-2" data-i18n="err_title">Something went wrong</h5>
+  <p class="mb-0">{{ message }}</p>
+</div>
+{% if show_reregister %}
+<form method="post" action="{{ url_for('reregister') }}">
+  <button class="btn btn-warning" data-i18n="btn_rereg">Re-Register Face</button>
+</form>
+{% endif %}
+<a href="{{ url_for('index') }}" class="btn btn-link mt-2" data-i18n="back_home">Back to Home</a>
+{% endblock %}

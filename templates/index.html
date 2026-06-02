@@ -1,0 +1,87 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<style>
+    .hero { text-align: center; padding: 60px 20px 40px; position: relative; background-image: radial-gradient(#d4d4d8 1px, transparent 1px); background-size: 32px 32px; min-height: 90vh; }
+    .float-icon { position: absolute; z-index: 2; animation: float 6s ease-in-out infinite; filter: drop-shadow(0 15px 20px rgba(0,0,0,0.1)); }
+    .f-1 { top: 15%; left: 18%; font-size: 45px; }
+    .f-2 { top: 40%; right: 15%; font-size: 55px; animation-delay: -3s; }
+    @keyframes float { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-20px) rotate(5deg); } }
+
+    .hero-title { font-size: 68px; font-weight: 500; letter-spacing: -3px; line-height: 1.05; margin: 0 auto 24px; max-width: 800px; color: #09090b; }
+    .highlight-box { background: linear-gradient(90deg, #eff6ff, #e0e7ff); border: 1px solid #c7d2fe; border-radius: 16px; padding: 2px 20px; display: inline-block; box-shadow: 0 10px 30px rgba(99, 102, 241, 0.15); color: #4f46e5; }
+    .hero-subtitle { font-size: 17px; color: #52525b; max-width: 550px; margin: 0 auto 40px; line-height: 1.5; font-weight: 400; }
+
+    .action-group { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .btn-black { background: #09090b; color: #fff; padding: 18px 40px; font-size: 16px; font-weight: 500; border-radius: 100px; text-decoration: none; box-shadow: 0 20px 40px rgba(0,0,0,0.25); transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+    .btn-black:hover { transform: translateY(-4px); box-shadow: 0 30px 60px rgba(0,0,0,0.3); }
+    .text-link { color: #52525b; text-decoration: none; font-size: 14px; font-weight: 500; border-bottom: 1px solid #d4d4d8; padding-bottom: 2px; transition: color 0.2s; }
+    .text-link:hover { color: #09090b; border-color: #09090b; }
+
+    .mock-window { max-width: 950px; margin: 70px auto 0; background: #ffffff; border-radius: 20px; box-shadow: 0 40px 80px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.05); overflow: hidden; position: relative; z-index: 10; text-align: left; }
+    .mock-header { background: #fafafa; padding: 16px 24px; border-bottom: 1px solid #f4f4f5; display: flex; align-items: center; gap: 8px; }
+    .mac-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .mac-dot.r { background: #ff5f56; } .mac-dot.y { background: #ffbd2e; } .mac-dot.g { background: #27c93f; }
+    .mock-url { margin: 0 auto; background: #f4f4f5; padding: 6px 150px; border-radius: 6px; font-size: 12px; color: #a1a1aa; font-family: monospace; letter-spacing: 0.5px; }
+    .mock-body { padding: 50px 40px; display: flex; gap: 24px; background: #ffffff; justify-content: space-between; }
+    .step-card { background: #fafafa; border: 1px solid #f4f4f5; border-radius: 16px; padding: 24px; flex: 1; transition: transform 0.3s; }
+    .step-card:hover { transform: translateY(-5px); background: #fff; box-shadow: 0 20px 40px rgba(0,0,0,0.04); border-color: #e4e4e7; }
+    .icon-badge { width: 44px; height: 44px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; font-size: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
+    .step-card h4 { margin: 0 0 8px; font-size: 16px; font-weight: 600; color: #09090b; }
+    .step-card p { margin: 0; font-size: 14px; color: #71717a; line-height: 1.5; }
+
+    /* The Success Card Specific Styling */
+    .success-card { max-width: 500px; margin: 40px auto; background: #ffffff; border-radius: 24px; padding: 50px; box-shadow: 0 40px 80px rgba(0,0,0,0.1); border: 2px solid #4f46e5; text-align: center; position: relative; z-index: 20; animation: fadeInUp 0.5s ease-out forwards; }
+</style>
+
+<div class="hero">
+    {% if success %}
+        <div class="success-card">
+            <div style="font-size: 72px; margin-bottom: 20px;">🎉</div>
+            <h2 style="font-size: 32px; font-weight: 700; color: #09090b; margin: 0 0 12px; letter-spacing: -1px;" data-hi="वोट सफलतापूर्वक दर्ज" data-en="Vote Locked Successfully">Vote Locked Successfully</h2>
+            <p style="font-size: 16px; color: #52525b; line-height: 1.5; margin-bottom: 32px;" data-hi="आपका वोट सुरक्षित रूप से राष्ट्रीय डेटाबेस में लॉक कर दिया गया है। लोकतंत्र में आपकी भागीदारी के लिए धन्यवाद।" data-en="{{ success }}">
+                Your vote has been securely locked in the database. Thank you for participating.
+            </p>
+            <a href="/" class="btn-black" data-hi="होम पर लौटें" data-en="Return to Home">Return to Home</a>
+        </div>
+    {% else %}
+        <div class="float-icon f-1">🗳️</div>
+        <div class="float-icon f-2">🪪</div>
+        <div style="font-size: 32px; margin-bottom: 20px;">✦</div>
+        <h1 class="hero-title">
+            <span data-hi="एआई संचालित डिजिटल" data-en="Complete AI Biometric">Complete AI Biometric</span><br> 
+            <span class="highlight-box" data-hi="मतदान इकोसिस्टम" data-en="Voting Ecosystem">Voting Ecosystem</span>
+        </h1>
+        <p class="hero-subtitle" data-hi="चेहरे की पहचान से सुरक्षित मतदान। कोई कतार नहीं, कोई धोखाधड़ी नहीं। अपने घर से 100% सुरक्षा के साथ वोट करें।" data-en="Complexity doesn't drive secure elections—efficiency does. Let AI optimize your identity verification to unlock 100% fraud-proof voting.">Complexity doesn't drive secure elections—efficiency does. Let AI optimize your identity verification to unlock 100% fraud-proof voting.</p>
+        
+        <div class="action-group">
+            <a href="/register" class="btn-black" data-hi="नया मतदाता पंजीकरण" data-en="Register New Voter">Register New Voter</a>
+            <a href="/login" class="text-link" data-hi="क्या आप पंजीकृत हैं? मतदान शुरू करें →" data-en="Already verified? Start Voting →">Already verified? Start Voting →</a>
+        </div>
+
+        <div class="mock-window">
+            <div class="mock-header">
+                <div class="mac-dot r"></div><div class="mac-dot y"></div><div class="mac-dot g"></div>
+                <div class="mock-url">🔒 smartvote.ai / terminal</div>
+            </div>
+            <div class="mock-body">
+                <div class="step-card">
+                    <div class="icon-badge">1️⃣</div>
+                    <h4 data-hi="आईडी सत्यापन" data-en="Verify ID">Verify ID</h4>
+                    <p data-hi="अपना आधार और EPIC सुरक्षित रूप से दर्ज करें। इंजन इसे राष्ट्रीय डेटाबेस से तुरंत चेक करेगा।" data-en="Enter your Aadhaar and EPIC securely. Our engine validates against the national database instantly.">Enter your Aadhaar and EPIC securely. Our engine validates against the national database instantly.</p>
+                </div>
+                <div class="step-card">
+                    <div class="icon-badge">🤖</div>
+                    <h4 data-hi="फेस स्कैन" data-en="Face Scan">Face Scan</h4>
+                    <p data-hi="128-पॉइंट 3D एनालिसिस यह सुनिश्चित करता है कि वोट देने वाला व्यक्ति असली है।" data-en="128-point Dlib geometric facial analysis maps your facial topology with extreme military-grade precision.">128-point Dlib geometric facial analysis maps your facial topology with extreme military-grade precision.</p>
+                </div>
+                <div class="step-card">
+                    <div class="icon-badge">✅</div>
+                    <h4 data-hi="वोट लॉक करें" data-en="Cast & Lock">Cast & Lock</h4>
+                    <p data-hi="अपने उम्मीदवार का चयन करें। आपका वोट डेटाबेस में पूरी तरह से एन्क्रिप्ट और लॉक हो जाएगा।" data-en="Select your candidate. The cryptographic hash locks your vote strictly preventing any tampering.">Select your candidate. The cryptographic hash locks your vote strictly preventing any tampering.</p>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

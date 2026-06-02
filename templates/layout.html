@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Voting Ecosystem</title>
+    <style>
+        /* Base Reset */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+
+        body {
+            background-color: #f4f4f5;
+            background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
+            background-size: 32px 32px;
+            color: #09090b;
+            min-height: 100vh;
+            padding-top: 130px; 
+        }
+
+        /* =========================================
+           THE DYNAMIC ISLAND DOCK (COMPACT & SPLIT)
+           ========================================= */
+        .navbar-wrapper {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            /* Wrap exactly to content size */
+            width: max-content; 
+        }
+
+        /* The Outer Glass Tray that holds everything */
+        .navbar-halo {
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(24px) saturate(150%);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 100px;
+            padding: 6px; 
+            box-shadow: 0 32px 64px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.02);
+            
+            /* The flex layout that separates the main nav from the login button */
+            display: flex;
+            align-items: center;
+            gap: 8px; 
+        }
+
+        /* MODULE 1: The Matte Black Inner Capsule (Logo + Links) */
+        .navbar-capsule {
+            background: #121212; 
+            border-radius: 100px;
+            padding: 4px 12px 4px 4px; /* Tighter padding for a sleeker look */
+            display: flex;
+            align-items: center;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(0,0,0,0.4);
+        }
+
+        /* LEFT: White Circular Logo */
+        .nav-logo-circle {
+            width: 36px;
+            height: 36px;
+            background: #ffffff;
+            color: #09090b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 800;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+            box-shadow: inset 0 -2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+            margin-right: 12px;
+        }
+        .nav-logo-circle:hover { transform: scale(0.95); }
+        
+        /* CENTER: Links Area */
+        .nav-center {
+            display: flex;
+            align-items: center;
+            position: relative; /* Anchor for the slider */
+            gap: 4px;
+        }
+
+        .nav-link {
+            color: #a1a1aa;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.2s ease;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 100px;
+            position: relative;
+            z-index: 2; /* Text stays above slider */
+        }
+        
+        /* When slider is behind it, JS adds this class to turn text black */
+        .nav-link.active-text { color: #09090b !important; }
+
+        /* The Magic White Slider */
+        .nav-slider {
+            position: absolute;
+            background: #ffffff; 
+            border-radius: 100px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            pointer-events: none; 
+            z-index: 1;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); /* Subtle shadow for the white pill */
+        }
+
+        /* MODULE 2: The Detached Action Pill (Login) */
+        .nav-action-pill {
+            background: #ffffff;
+            color: #09090b;
+            text-decoration: none;
+            padding: 10px 24px;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 100px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            /* Raised hardware look */
+            box-shadow: inset 0 -2px 4px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.15);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%; /* Match height */
+        }
+        .nav-action-pill:hover { background: #f4f4f5; transform: translateY(-1px); box-shadow: inset 0 -2px 4px rgba(0,0,0,0.05), 0 6px 16px rgba(0,0,0,0.2); }
+        .nav-action-pill:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+
+    <div class="navbar-wrapper">
+        <!-- The Glass Halo wraps everything -->
+        <div class="navbar-halo">
+            
+            <!-- PART 1: The Dark Core -->
+            <div class="navbar-capsule">
+                <a href="/" class="nav-logo-circle">SV</a>
+                
+                <div class="nav-center" id="navCenter">
+                    <!-- The Dynamic Slider Element -->
+                    <div class="nav-slider" id="navSlider"></div>
+                    
+                    <a href="/" class="nav-link">Home</a>
+                    <a href="/admin" class="nav-link">Admin</a>
+                    <span id="langToggle" class="nav-link">EN/HI</span>
+                </div>
+            </div>
+
+            <!-- PART 2: The Popped Out Button -->
+            <a href="/login" class="nav-action-pill">Log in</a>
+
+        </div>
+    </div>
+
+    <!-- Dynamic Content -->
+    {% block content %}{% endblock %}
+
+    <script>
+        // --- DYNAMIC WHITE SLIDER LOGIC ---
+        const navCenter = document.getElementById('navCenter');
+        const navLinks = document.querySelectorAll('.nav-center .nav-link');
+        const slider = document.getElementById('navSlider');
+
+        navLinks.forEach(link => {
+            link.addEventListener('mouseenter', (e) => {
+                // Show slider
+                slider.style.opacity = '1';
+                
+                // Track exact dimensions and position of the hovered link
+                slider.style.width = `${e.target.offsetWidth}px`;
+                slider.style.height = `${e.target.offsetHeight}px`;
+                slider.style.left = `${e.target.offsetLeft}px`;
+                slider.style.top = `${e.target.offsetTop}px`;
+
+                // Turn off dark text for all, turn ON for hovered
+                navLinks.forEach(l => l.classList.remove('active-text'));
+                e.target.classList.add('active-text');
+            });
+        });
+
+        // Reset when mouse leaves the center section
+        navCenter.addEventListener('mouseleave', () => {
+            slider.style.opacity = '0';
+            navLinks.forEach(l => l.classList.remove('active-text'));
+        });
+
+        // --- LANGUAGE TOGGLE LOGIC ---
+        const langToggle = document.getElementById('langToggle');
+        let isHindi = false;
+
+        langToggle.addEventListener('click', function() {
+            isHindi = !isHindi;
+            const translatableElements = document.querySelectorAll('[data-en][data-hi]');
+            translatableElements.forEach(el => {
+                el.innerText = isHindi ? el.getAttribute('data-hi') : el.getAttribute('data-en');
+            });
+        });
+    </script>
+</body>
+</html>

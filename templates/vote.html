@@ -1,0 +1,212 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<style>
+    body {
+        background-color: #f4f4f5;
+        background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
+        background-size: 32px 32px;
+    }
+
+    .ballot-container {
+        max-width: 540px; margin: 80px auto 60px; background: #ffffff; border-radius: 24px; padding: 40px;
+        box-shadow: 0 40px 80px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.05);
+        animation: fadeInUp 0.5s ease-out forwards;
+    }
+
+    .auth-header { text-align: center; margin-bottom: 32px; }
+    .auth-badge { display: inline-block; background: #f3f4f6; border: 1px solid #e5e7eb; padding: 6px 16px; border-radius: 100px; font-size: 12px; font-weight: 600; color: #4b5563; margin-bottom: 16px; }
+    .auth-title { font-size: 28px; font-weight: 700; color: #09090b; margin: 0 0 8px; letter-spacing: -1px; }
+    .auth-subtitle { font-size: 14px; color: #71717a; margin: 0; line-height: 1.5; }
+
+    /* Custom Radio Cards */
+    .party-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 32px; }
+    .party-card { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; border: 2px solid #e4e4e7; border-radius: 16px; cursor: pointer; transition: all 0.2s ease; background: #fafafa; }
+    .party-card:hover { border-color: #a1a1aa; background: #ffffff; transform: translateY(-2px); box-shadow: 0 8px 16px rgba(0,0,0,0.03); }
+    .party-card input[type="radio"] { display: none; }
+    .radio-circle { width: 22px; height: 22px; border: 2px solid #d4d4d8; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .party-card:has(input[type="radio"]:checked) { border-color: #09090b; background: #ffffff; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08); }
+    .party-card:has(input[type="radio"]:checked) .radio-circle { border-color: #09090b; }
+    .party-card:has(input[type="radio"]:checked) .radio-circle::after { content: ''; width: 12px; height: 12px; background: #09090b; border-radius: 50%; }
+    .party-info { display: flex; align-items: center; gap: 16px; }
+    .party-symbol { font-size: 26px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1)); }
+    .party-name { font-size: 17px; font-weight: 600; color: #09090b; }
+
+    /* =========================================
+       THE "UNIFIED PILL" UI (REFERENCE IMAGE)
+       ========================================= */
+
+    /* The outer white container (Holds both buttons) */
+    .action-bar {
+        background: #ffffff;
+        border-radius: 100px;
+        padding: 8px; /* Inner padding creates the track */
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        /* The soft outer white shadow from your image */
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0,0,0,0.02);
+        margin-top: 16px;
+        position: relative;
+    }
+
+    /* Inactive State: Flat Text (Like "Inactive" in your image) */
+    .btn-flat {
+        flex: 1;
+        background: transparent;
+        color: #71717a;
+        border: none;
+        padding: 14px 12px;
+        font-size: 15px;
+        font-weight: 500;
+        border-radius: 100px;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+        display: flex; justify-content: center; align-items: center; gap: 6px;
+    }
+    .btn-flat:hover:not(:disabled) { color: #09090b; background: #f4f4f5; }
+    .btn-flat:disabled { opacity: 0.6; cursor: default; }
+
+    /* Active State: Matte Black Floating Pill (Like "Storage" in your image) */
+    .btn-floating-black {
+        flex: 1;
+        background: #121212; /* Deep matte black */
+        color: #ffffff;
+        border: none;
+        padding: 14px 12px;
+        font-size: 15px;
+        font-weight: 500;
+        border-radius: 100px;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+        /* The signature dark diffuse shadow bleeding onto the white background */
+        box-shadow: 0 12px 24px -4px rgba(0, 0, 0, 0.5), 0 4px 8px -2px rgba(0, 0, 0, 0.3);
+        display: flex; justify-content: center; align-items: center; gap: 6px;
+        z-index: 2;
+    }
+    .btn-floating-black:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 32px -4px rgba(0, 0, 0, 0.55), 0 6px 12px -2px rgba(0, 0, 0, 0.35);
+    }
+    .btn-floating-black:active:not(:disabled), .btn-floating-black.loading {
+        transform: translateY(2px);
+        box-shadow: 0 4px 8px -2px rgba(0, 0, 0, 0.4);
+    }
+
+    .alert-box { padding: 14px 16px; border-radius: 12px; font-size: 14px; font-weight: 500; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+    .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<div class="ballot-container">
+    {% if error %}
+        <div class="alert-box alert-error">⚠️ {{ error }}</div>
+    {% endif %}
+
+    <div class="auth-header">
+        <div class="auth-badge">Step 3: Digital Ballot</div>
+        <h2 class="auth-title">Cast Your Vote</h2>
+        <p class="auth-subtitle">Select a party and scan your face to lock your vote.</p>
+    </div>
+
+    <form action="/vote" method="POST" id="voteForm">
+        <div class="party-list">
+            {% for party in parties %}
+            <label class="party-card">
+                <div class="party-info">
+                    <span class="party-symbol">
+                        {% if loop.index == 1 %}🟦{% elif loop.index == 2 %}🟩{% elif loop.index == 3 %}🟧{% else %}⬜{% endif %}
+                    </span>
+                    <span class="party-name">{{ party }}</span>
+                </div>
+                <input type="radio" name="party" value="{{ party }}" required>
+                <div class="radio-circle"></div>
+            </label>
+            {% endfor %}
+        </div>
+
+        <div id="cameraUI" style="display: none; margin-bottom: 20px;">
+            <video id="videoElement" autoplay playsinline style="width: 100%; border-radius: 16px; border: 2px solid #09090b; background: #000; transform: scaleX(-1);"></video>
+            <canvas id="canvasElement" style="display:none;"></canvas>
+            <input type="hidden" name="image_data" id="image_data">
+        </div>
+
+        <!-- THE UNIFIED ACTION BAR (From Image Reference) -->
+        <div class="action-bar">
+            <!-- Initially, Camera is the active black pill -->
+            <button type="button" id="startCameraBtn" class="btn-floating-black">
+                📸 Start Camera
+            </button>
+
+            <!-- Initially, Submit is inactive flat text -->
+            <button type="submit" id="submitBtn" class="btn-flat" disabled>
+                <span id="btnText">Verify & Lock</span> 🔒
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const video = document.getElementById('videoElement');
+    const canvas = document.getElementById('canvasElement');
+    const imageInput = document.getElementById('image_data');
+    const form = document.getElementById('voteForm');
+    
+    const startCameraBtn = document.getElementById('startCameraBtn');
+    const cameraUI = document.getElementById('cameraUI');
+    const btn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+
+    let localStream = null;
+
+    startCameraBtn.addEventListener('click', function() {
+        const selectedParty = document.querySelector('input[name="party"]:checked');
+        if (!selectedParty) {
+            alert("Please select a party first!");
+            return;
+        }
+
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => {
+                localStream = stream;
+                video.srcObject = stream;
+                
+                cameraUI.style.display = 'block';
+                
+                // MAGIC UI SWAP: Camera button becomes flat text
+                startCameraBtn.className = 'btn-flat';
+                startCameraBtn.disabled = true;
+                startCameraBtn.innerHTML = '🟢 Camera On';
+                
+                // MAGIC UI SWAP: Verify button becomes the floating black pill
+                btn.className = 'btn-floating-black';
+                btn.disabled = false;
+            })
+            .catch(err => {
+                console.error("Camera access denied:", err);
+                alert("Camera permission is required to verify your vote.");
+            });
+    });
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault(); 
+        
+        btn.classList.add('loading');
+        btnText.innerText = 'Verifying... ⏳';
+
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const context = canvas.getContext('2d');
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        const imageData = canvas.toDataURL('image/jpeg');
+        imageInput.value = imageData; 
+
+        if (localStream) {
+            localStream.getTracks().forEach(track => track.stop());
+        }
+
+        form.submit();
+    });
+</script>
+{% endblock %}

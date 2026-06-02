@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - SmartVote</title>
+    <style>
+        body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f4f4f5; background-image: radial-gradient(#d4d4d8 1px, transparent 1px); background-size: 32px 32px; color: #09090b; }
+        .auth-nav { display: flex; justify-content: space-between; align-items: center; padding: 24px 40px; position: absolute; top: 0; left: 0; right: 0; }
+        .nav-logo { color: #09090b; font-weight: 700; font-size: 18px; letter-spacing: -0.5px; text-decoration: none; display: flex; align-items: center; gap: 8px; transition: opacity 0.2s; }
+        .nav-logo:hover { opacity: 0.7; }
+        .lang-toggle { display: flex; align-items: center; gap: 6px; background: #ffffff; border: 1px solid #e4e4e7; padding: 8px 16px; border-radius: 100px; cursor: pointer; font-size: 13px; font-weight: 600; color: #09090b; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .lang-toggle:hover { background: #fafafa; border-color: #d4d4d8; transform: translateY(-1px); }
+
+        .auth-container { max-width: 480px; margin: 120px auto 60px; background: #ffffff; border-radius: 24px; padding: 40px; box-shadow: 0 40px 80px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.05); animation: fadeInUp 0.6s ease-out forwards; }
+        .auth-header { text-align: center; margin-bottom: 30px; }
+        .auth-badge { display: inline-block; background: #f3f4f6; border: 1px solid #e5e7eb; padding: 6px 16px; border-radius: 100px; font-size: 12px; font-weight: 600; color: #4b5563; margin-bottom: 16px; letter-spacing: 0.5px; }
+        .auth-title { font-size: 28px; font-weight: 700; color: #09090b; margin: 0 0 8px; letter-spacing: -1px; }
+        .auth-subtitle { font-size: 14px; color: #71717a; margin: 0; line-height: 1.5; }
+
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-label { display: block; font-size: 13px; font-weight: 600; color: #3f3f46; margin-bottom: 8px; }
+        .form-control { width: 100%; box-sizing: border-box; padding: 14px 16px; font-size: 15px; background: #fafafa; border: 1px solid #e4e4e7; border-radius: 12px; color: #09090b; transition: all 0.2s ease; font-family: inherit; }
+        .form-control:focus { outline: none; background: #ffffff; border-color: #6366f1; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+        
+        .btn-submit { width: 100%; background: #09090b; color: #ffffff; border: none; padding: 16px; font-size: 16px; font-weight: 600; border-radius: 12px; cursor: pointer; margin-top: 10px; transition: all 0.3s ease; box-shadow: 0 10px 20px rgba(0,0,0,0.1); display: flex; justify-content: center; align-items: center; gap: 8px; text-decoration: none; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 15px 30px rgba(0,0,0,0.2); background: #18181b; }
+
+        .alert-box { padding: 14px 16px; border-radius: 12px; font-size: 14px; font-weight: 500; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+        .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+        .auth-footer { text-align: center; margin-top: 24px; font-size: 14px; color: #71717a; }
+        .auth-footer a { color: #09090b; font-weight: 600; text-decoration: none; transition: color 0.2s; }
+        .auth-footer a:hover { color: #4f46e5; text-decoration: underline; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <nav class="auth-nav">
+        <a href="/" class="nav-logo">✦ <span data-hi="स्मार्ट-वोट" data-en="SmartVote">SmartVote</span></a>
+        <button class="lang-toggle" onclick="toggleLanguage()" id="langBtn">
+            <span>🌐</span> <span id="langText">हिन्दी</span>
+        </button>
+    </nav>
+
+    <div class="auth-container">
+        {% if success %}
+            <div style="text-align: center;">
+                <div style="font-size: 64px; margin-bottom: 16px;">✅</div>
+                <h2 class="auth-title" data-hi="पंजीकरण सफल" data-en="Registration Successful">Registration Successful</h2>
+                <p class="auth-subtitle" style="margin-bottom: 32px;" data-hi="आपका बायोमेट्रिक डेटा सुरक्षित कर लिया गया है। अब आप वोट दे सकते हैं।" data-en="Your biometric data is securely locked. You are now ready to cast your vote.">Your biometric data is securely locked. You are now ready to cast your vote.</p>
+                <a href="/login" class="btn-submit">
+                    <span data-hi="वोट देने के लिए आगे बढ़ें" data-en="Go for Vote">Go for Vote</span> 🗳️
+                </a>
+            </div>
+        {% else %}
+            {% if error %}
+                <div class="alert-box alert-error">⚠️ {{ error }}</div>
+            {% endif %}
+
+            <div class="auth-header">
+                <div class="auth-badge" data-hi="चरण 2: प्रमाणीकरण" data-en="Step 2: Authentication">Step 2: Authentication</div>
+                <h2 class="auth-title" data-hi="मतदाता लॉगिन" data-en="Voter Login">Voter Login</h2>
+                <p class="auth-subtitle" data-hi="डिजिटल बैलेट पर जाने के लिए अपनी पहचान सत्यापित करें।" data-en="Verify your identity to access the digital ballot.">Verify your identity to access the digital ballot.</p>
+            </div>
+
+            <form action="/login" method="POST">
+                <div class="form-group">
+                    <label class="form-label" data-hi="आधार नंबर (12 अंक)" data-en="Aadhaar Number (12 Digits)">Aadhaar Number (12 Digits)</label>
+                    <input type="text" name="aadhaar" class="form-control" required pattern="\d{12}" placeholder="XXXX XXXX XXXX" maxlength="12">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-hi="वोटर आईडी (EPIC नंबर)" data-en="EPIC Number (Voter ID)">EPIC Number (Voter ID)</label>
+                    <input type="text" name="epic" class="form-control" required placeholder="XYZ1234567">
+                </div>
+                <button type="submit" class="btn-submit">
+                    <span data-hi="सत्यापित करें और वोट दें" data-en="Authenticate & Vote">Authenticate & Vote</span> 🗳️
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <span data-hi="नए मतदाता हैं?" data-en="New Voter?">New Voter?</span> 
+                <a href="/register" data-hi="यहाँ पंजीकरण करें" data-en="Register here">Register here</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        let currentLang = 'en';
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'hi' : 'en';
+            document.getElementById('langText').innerText = currentLang === 'en' ? 'हिन्दी' : 'English';
+            document.querySelectorAll('[data-en]').forEach(el => {
+                el.innerText = el.getAttribute(`data-${currentLang}`);
+            });
+        }
+    </script>
+</body>
+</html>
