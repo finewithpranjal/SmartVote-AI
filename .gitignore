@@ -3,6 +3,5 @@ __pycache__/
 .venv/
 venv/
 env/
-database.db
 temp_*.jpg
 .DS_Store
